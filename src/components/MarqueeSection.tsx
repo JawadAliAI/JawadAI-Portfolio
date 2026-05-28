@@ -15,6 +15,7 @@ const IMAGES = [
   '/resumeiq-score.png',
 ];
 
+// Split the 12 local screenshots evenly
 const ROW_ONE = IMAGES.slice(0, 6);
 const ROW_TWO = IMAGES.slice(6);
 
@@ -36,14 +37,14 @@ const Row = ({ images, offset, direction }: RowProps) => {
       {tripled(images).map((src, i) => (
         <div
           key={i}
-          className="shrink-0 overflow-hidden rounded-2xl"
+          className="shrink-0 overflow-hidden rounded-2xl border border-white/5"
           style={{ width: 420, height: 270 }}
         >
           <img
             src={src}
             alt=""
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-300 hover:scale-105 clickable"
             draggable={false}
           />
         </div>
@@ -76,7 +77,7 @@ const MarqueeSection = () => {
   return (
     <section
       ref={sectionRef}
-      className="relative w-full overflow-hidden bg-[#0C0C0C] pt-24 sm:pt-32 md:pt-40 pb-10"
+      className="relative w-full overflow-hidden bg-[#0C0C0C] pt-24 sm:pt-32 md:pt-40 pb-10 z-20"
     >
       <div className="flex flex-col gap-3">
         <Row images={ROW_ONE} offset={offset} direction="right" />

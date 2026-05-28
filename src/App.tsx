@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import LoadingScreen from './components/LoadingScreen';
 import HeroSection from './components/HeroSection';
 import AboutSection from './components/AboutSection';
@@ -10,6 +11,7 @@ import CanvasBackground from './components/CanvasBackground';
 import CustomCursor from './components/CustomCursor';
 import StickyNav from './components/StickyNav';
 import StatsSection from './components/StatsSection';
+import ScrollProgress from './components/ScrollProgress';
 
 const App = () => {
   const [loaded, setLoaded] = useState(() => {
@@ -23,7 +25,10 @@ const App = () => {
 
   return (
     <>
-      {!loaded && <LoadingScreen onComplete={handleLoadComplete} />}
+      <ScrollProgress />
+      <AnimatePresence mode="wait">
+        {!loaded && <LoadingScreen onComplete={handleLoadComplete} />}
+      </AnimatePresence>
 
       <main
         className="relative w-full text-white"

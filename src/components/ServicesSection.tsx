@@ -50,7 +50,8 @@ const ServicesSection = () => {
 
       <div className="mx-auto max-w-5xl">
         {SERVICES.map((service, i) => (
-          <FadeIn key={service.number} delay={i * 0.1} y={20} x={-40}>
+          // Modified: slides in from x: -40 instead of y: 30
+          <FadeIn key={service.number} delay={i * 0.08} x={-40} y={0}>
             <div
               className="flex flex-row items-start gap-6 sm:gap-10 md:gap-14 py-8 sm:py-10 md:py-12 border-t border-[#0C0C0C]/15 last:border-b"
             >

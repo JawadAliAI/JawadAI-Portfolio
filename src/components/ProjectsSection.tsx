@@ -1,5 +1,5 @@
-import { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { useRef, useEffect, useState } from 'react';
+import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import FadeIn from './FadeIn';
 import LiveProjectButton from './LiveProjectButton';
 import TradingBotSimulator from './simulators/TradingBotSimulator';
@@ -46,6 +46,36 @@ const PROJECTS: ProjectData[] = [
   },
 ];
 
+const OdometerNumber = ({ value }: { value: string }) => {
+  const [visible, setVisible] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const prefersReduced = useReducedMotion();
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) setVisible(true); },
+      { threshold: 0.5 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={ref} className="overflow-hidden leading-none" style={{ fontSize: 'clamp(2rem, 7vw, 100px)' }}>
+      <motion.div
+        className="font-black text-[#D7E2EA]/85 transition-all duration-500 group-hover:[text-shadow:0_0_20px_rgba(215,226,234,0.3)]"
+        initial={prefersReduced ? false : { y: 40, opacity: 0 }}
+        animate={visible ? { y: 0, opacity: 1 } : {}}
+        transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
+      >
+        {value}
+      </motion.div>
+    </div>
+  );
+};
+
 interface ProjectCardProps {
   project: ProjectData;
   index: number;
@@ -54,6 +84,7 @@ interface ProjectCardProps {
 
 const ProjectCard = ({ project, index, total }: ProjectCardProps) => {
   const cardRef = useRef<HTMLDivElement>(null);
+  const prefersReduced = useReducedMotion();
 
   const { scrollYProgress } = useScroll({
     target: cardRef,
@@ -62,6 +93,7 @@ const ProjectCard = ({ project, index, total }: ProjectCardProps) => {
 
   const targetScale = 1 - (total - 1 - index) * 0.035;
   const scale = useTransform(scrollYProgress, [0, 1], [1, targetScale]);
+  const rotateX = useTransform(scrollYProgress, [0, 0.6], [prefersReduced ? 0 : 8, 0]);
 
   const renderSimulator = () => {
     switch (project.number) {
@@ -76,21 +108,16 @@ const ProjectCard = ({ project, index, total }: ProjectCardProps) => {
   return (
     <div
       ref={cardRef}
-      className="sticky top-24 md:top-32 h-[85vh] w-full"
-      style={{ top: `${96 + index * 30}px` }}
+      className="sticky h-[85vh] w-full"
+      style={{ top: `${96 + index * 30}px`, perspective: '1200px' }}
     >
       <motion.article
-        style={{ scale }}
+        style={{ scale, rotateX }}
         className="group origin-top mx-auto h-full w-full flex flex-col gap-4 sm:gap-5 md:gap-6 rounded-[40px] sm:rounded-[50px] md:rounded-[60px] border-2 border-[#D7E2EA]/15 bg-[#0C0C0C]/95 backdrop-blur-md p-4 sm:p-5 md:p-6 hover:border-[#00f2fe]/30 transition-colors duration-500"
       >
         <div className="flex flex-col sm:flex-row items-start sm:justify-between gap-4">
           <div className="flex flex-row items-start gap-4 md:gap-8 min-w-0 w-full">
-            <div
-              className="shrink-0 font-black text-[#D7E2EA]/85 leading-none transition-all duration-500 group-hover:[text-shadow:0_0_20px_rgba(215,226,234,0.3)]"
-              style={{ fontSize: 'clamp(2rem, 7vw, 100px)' }}
-            >
-              {project.number}
-            </div>
+            <OdometerNumber value={project.number} />
             <div className="flex flex-col gap-1 pt-1 md:pt-3 min-w-0 flex-1">
               <span className="font-mono text-[9px] sm:text-xs uppercase tracking-widest text-[#00f2fe]">
                 {project.category}
@@ -119,8 +146,6 @@ const ProjectCard = ({ project, index, total }: ProjectCardProps) => {
 };
 
 const ProjectsSection = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
-
   return (
     <section
       id="projects"
@@ -134,7 +159,7 @@ const ProjectsSection = () => {
           Projects
         </h2>
       </FadeIn>
-      <div ref={containerRef} className="mx-auto max-w-7xl">
+      <div className="mx-auto max-w-7xl">
         {PROJECTS.map((project, i) => (
           <ProjectCard
             key={project.number}

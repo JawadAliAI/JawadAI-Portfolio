@@ -1,59 +1,78 @@
 import { useEffect, useRef, useState } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import FadeIn from './FadeIn';
 
-interface Stat {
-  value: number;
+interface StatItemProps {
+  targetValue: number;
   suffix: string;
-  prefix: string;
   label: string;
+  delay: number;
 }
 
-const STATS: Stat[] = [
-  { value: 3, suffix: '+', prefix: '', label: 'Years Experience' },
-  { value: 10, suffix: 'K+', prefix: '', label: 'Daily Users Served' },
-  { value: 20, suffix: '+', prefix: '', label: 'AI Agents Built' },
-  { value: 80, suffix: '%', prefix: '', label: 'GPU Cost Reduction' },
-];
-
-const useCountUp = (target: number, duration: number, active: boolean, reduced: boolean) => {
-  const [count, setCount] = useState(0);
-  const frameRef = useRef<number>(0);
+const StatCard = ({ targetValue, suffix, label, delay }: StatItemProps) => {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [value, setValue] = useState(0);
+  const [hasTriggered, setHasTriggered] = useState(false);
+  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
-    if (!active) return;
-    if (reduced) { setCount(target); return; }
+    if (prefersReduced) {
+      setValue(targetValue);
+      return;
+    }
 
-    const start = performance.now();
-    const step = (now: number) => {
-      const elapsed = now - start;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setCount(Math.floor(eased * target));
-      if (progress < 1) frameRef.current = requestAnimationFrame(step);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasTriggered) {
+          setHasTriggered(true);
+          let startTimestamp: number | null = null;
+          const duration = 1500; // 1.5 seconds count animation
+
+          const step = (timestamp: number) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            setValue(Math.floor(progress * targetValue));
+            if (progress < 1) {
+              window.requestAnimationFrame(step);
+            }
+          };
+
+          window.requestAnimationFrame(step);
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    const currentCard = cardRef.current;
+    if (currentCard) {
+      observer.observe(currentCard);
+    }
+
+    return () => {
+      if (currentCard) {
+        observer.unobserve(currentCard);
+      }
     };
-    frameRef.current = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frameRef.current);
-  }, [active, target, duration, reduced]);
-
-  return count;
-};
-
-const StatCard = ({ stat, index, active }: { stat: Stat; index: number; active: boolean }) => {
-  const prefersReduced = useReducedMotion() ?? false;
-  const count = useCountUp(stat.value, 1800, active, prefersReduced);
+  }, [targetValue, hasTriggered, prefersReduced]);
 
   return (
-    <FadeIn delay={index * 0.1} y={30}>
-      <div className="group flex flex-col items-center gap-3 p-8 rounded-[28px] border border-[#D7E2EA]/8 bg-[#141418] transition-all duration-300 hover:border-[#00f2fe]/30 hover:shadow-[0_0_30px_rgba(0,242,254,0.08)]">
-        <span
-          className="font-black text-white leading-none"
-          style={{ fontFamily: 'Kanit, sans-serif', fontSize: 'clamp(2.5rem, 5vw, 4rem)' }}
-        >
-          {stat.prefix}{count}{stat.suffix}
+    <FadeIn delay={delay} y={30} className="w-full">
+      <div
+        ref={cardRef}
+        className="group relative flex flex-col justify-center items-center text-center p-6 sm:p-8 rounded-3xl bg-[#141418] border-2 border-white/[0.04] transition-all duration-500 hover:border-[#00f2fe]/40 hover:-translate-y-1 hover:shadow-[0_0_25px_rgba(0,242,254,0.1)] overflow-hidden"
+      >
+        {/* Shimmer overlay effect */}
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/[0.02] to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]" />
+
+        {/* Counter Number */}
+        <span className="font-kanit font-black text-3xl sm:text-4xl md:text-5xl text-white tracking-tight leading-none drop-shadow-[0_0_12px_rgba(255,255,255,0.05)]">
+          {value}
+          <span className="text-[#00f2fe]">{suffix}</span>
         </span>
-        <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#D7E2EA]/50 text-center">
-          {stat.label}
+
+        {/* Label */}
+        <span className="mt-3 text-[10px] sm:text-xs font-mono uppercase tracking-[0.2em] text-[#D7E2EA]/55 group-hover:text-white transition-colors duration-300">
+          {label}
         </span>
       </div>
     </FadeIn>
@@ -61,29 +80,33 @@ const StatCard = ({ stat, index, active }: { stat: Stat; index: number; active: 
 };
 
 const StatsSection = () => {
-  const [active, setActive] = useState(false);
-  const ref = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setActive(true); },
-      { threshold: 0.3 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <section
-      ref={ref}
-      className="relative w-full bg-[#0C0C0C] rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] px-5 sm:px-8 md:px-10 py-16 sm:py-20 z-20"
-    >
+    <section className="relative w-full bg-[#0C0C0C] rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] px-5 sm:px-8 md:px-10 py-16 sm:py-20 z-20">
       <div className="mx-auto max-w-5xl grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        {STATS.map((stat, i) => (
-          <StatCard key={stat.label} stat={stat} index={i} active={active} />
-        ))}
+        <StatCard
+          targetValue={3}
+          suffix="+"
+          label="Years Experience"
+          delay={0}
+        />
+        <StatCard
+          targetValue={10}
+          suffix="K+"
+          label="Daily Users"
+          delay={0.1}
+        />
+        <StatCard
+          targetValue={20}
+          suffix="+"
+          label="Agents Built"
+          delay={0.2}
+        />
+        <StatCard
+          targetValue={80}
+          suffix="%"
+          label="Cost Reduction"
+          delay={0.3}
+        />
       </div>
     </section>
   );
