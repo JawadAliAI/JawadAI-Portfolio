@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 const LETTERS = 'JAWAD ALI YOUSAFZAI'.split('');
@@ -6,15 +6,17 @@ const LETTERS = 'JAWAD ALI YOUSAFZAI'.split('');
 const LoadingScreen = ({ onComplete }: { onComplete: () => void }) => {
   const [visible, setVisible] = useState(true);
   const prefersReduced = useReducedMotion();
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   useEffect(() => {
     if (prefersReduced) {
-      onComplete();
+      onCompleteRef.current();
       return;
     }
     const timer = setTimeout(() => setVisible(false), 2200);
     return () => clearTimeout(timer);
-  }, [prefersReduced, onComplete]);
+  }, [prefersReduced]);
 
   return (
     <AnimatePresence>
@@ -25,7 +27,7 @@ const LoadingScreen = ({ onComplete }: { onComplete: () => void }) => {
           exit={{ y: '-100%', opacity: 0 }}
           transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
           onAnimationComplete={(definition) => {
-            if (definition === 'exit') onComplete();
+            if (definition === 'exit') onCompleteRef.current();
           }}
         >
           {/* Staggered letters */}
