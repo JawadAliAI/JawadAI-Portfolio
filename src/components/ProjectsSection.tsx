@@ -2,53 +2,47 @@ import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import FadeIn from './FadeIn';
 import LiveProjectButton from './LiveProjectButton';
+import TradingBotSimulator from './simulators/TradingBotSimulator';
+import MedicalAvatarSimulator from './simulators/MedicalAvatarSimulator';
+import FineTuningSimulator from './simulators/FineTuningSimulator';
+import AgentSwarmSimulator from './simulators/AgentSwarmSimulator';
 
 interface ProjectData {
   number: string;
   category: string;
   name: string;
   liveUrl: string;
-  col1Image1: string;
-  col1Image2: string;
-  col2Image: string;
+  description: string;
 }
 
 const PROJECTS: ProjectData[] = [
-    {
-        number: '01',
-        category: 'Personal',
-        name: 'Forge',
-        liveUrl: 'https://forge-pink-seven.vercel.app/',
-        col1Image1: '/Forge.png',
-        col1Image2: '/Forge1.png',
-        col2Image: '/Forge2.png',
-      },
   {
-      number: '02',
-      category: 'Personal',
-      name: 'LawLab',
-      liveUrl: 'https://lawlab-self.vercel.app',
-      col1Image1: '/lawlab.png',
-      col1Image2: '/lawlab1.png',
-      col2Image: '/lawlab2.png',
-    },
+    number: '01',
+    category: 'Production · ML & LLM',
+    name: 'Multi-Market AI Trading Bot',
+    liveUrl: 'https://github.com/JawadAliAI',
+    description: 'Developed an AI-driven multi-market execution bot utilizing classification, regression, and reinforcement learning models alongside LLM market sentiment analysis for equities, forex, and crypto.',
+  },
+  {
+    number: '02',
+    category: 'Healthcare · LLaMA & RAG',
+    name: 'ProWell Medical Avatar',
+    liveUrl: 'https://github.com/JawadAliAI',
+    description: 'Fine-tuned multiple domain models (LLaMA, Zaphir 4B, BioBERT) to power a multilingual conversational healthcare avatar with advanced clinical RAG semantic search.',
+  },
   {
     number: '03',
-    category: 'Personal · GenAI',
-    name: 'ResumeIQ',
-    liveUrl: 'https://resumeiq-harsh.vercel.app/',
-    col1Image1: '/resumeiq-hero.png',
-    col1Image2: '/resumeiq-feedback.png',
-    col2Image: '/resumeiq-score.png',
+    category: 'Infrastructure · PyTorch & LoRA',
+    name: 'Automated Fine-Tuning Pipeline',
+    liveUrl: 'https://github.com/JawadAliAI',
+    description: 'Engineered an automated LoRA-based fine-tuning workflow with model registry, dynamic A/B evaluation, and instant GPU resource management, reducing operational expenses by 80%.',
   },
   {
     number: '04',
-    category: 'Personal · Design',
-    name: 'Notch',
-    liveUrl: 'https://notch-zeta.vercel.app/',
-    col1Image1: '/notch-hero.png',
-    col1Image2: '/notch-pricing.png',
-    col2Image: '/notch-mockup.png',
+    category: 'Agent Swarms · CrewAI & APIs',
+    name: 'Production Multi-Agent Swarms',
+    liveUrl: 'https://github.com/JawadAliAI',
+    description: 'Architected an advanced multi-agent orchestrator managing 20+ specialized agents with intelligent dynamic routing, self-healing tool calling, and global conversation state management.',
   },
 ];
 
@@ -59,101 +53,66 @@ interface ProjectCardProps {
   containerRef: React.RefObject<HTMLDivElement>;
 }
 
-const ProjectCard = ({ project, index, total, containerRef }: ProjectCardProps) => {
+const ProjectCard = ({ project, index, total }: ProjectCardProps) => {
   const cardRef = useRef<HTMLDivElement>(null);
 
-  // Scroll progress for THIS card relative to the whole projects scroll range.
   const { scrollYProgress } = useScroll({
     target: cardRef,
     offset: ['start end', 'start start'],
   });
 
-  // Cards further down the stack stay full-size; earlier cards scale DOWN
-  // as later cards stack on top of them.
-  const targetScale = 1 - (total - 1 - index) * 0.03;
+  const targetScale = 1 - (total - 1 - index) * 0.035;
   const scale = useTransform(scrollYProgress, [0, 1], [1, targetScale]);
+
+  const renderSimulator = () => {
+    switch (project.number) {
+      case '01': return <TradingBotSimulator />;
+      case '02': return <MedicalAvatarSimulator />;
+      case '03': return <FineTuningSimulator />;
+      case '04': return <AgentSwarmSimulator />;
+      default: return null;
+    }
+  };
 
   return (
     <div
       ref={cardRef}
       className="sticky top-24 md:top-32 h-[85vh] w-full"
-      style={{ top: `${96 + index * 28}px` }}
+      style={{ top: `${96 + index * 30}px` }}
     >
       <motion.article
         style={{ scale }}
-        className="origin-top mx-auto h-full w-full flex flex-col gap-4 sm:gap-6 md:gap-8 rounded-[40px] sm:rounded-[50px] md:rounded-[60px] border-2 border-[#D7E2EA] bg-[#0C0C0C] p-4 sm:p-6 md:p-8"
+        className="group origin-top mx-auto h-full w-full flex flex-col gap-4 sm:gap-5 md:gap-6 rounded-[40px] sm:rounded-[50px] md:rounded-[60px] border-2 border-[#D7E2EA]/15 bg-[#0C0C0C]/95 backdrop-blur-md p-4 sm:p-5 md:p-6 hover:border-[#00f2fe]/30 transition-colors duration-500"
       >
-          {/* Top row: number + meta + button */}
-                  <div className="flex flex-col sm:flex-row items-start sm:justify-between gap-4 sm:gap-6">
-                    <div className="flex flex-row items-start gap-3 sm:gap-6 md:gap-10 min-w-0 w-full">
-                      <div
-                        className="shrink-0 font-black text-[#D7E2EA] leading-none"
-                        style={{ fontSize: 'clamp(2.5rem, 10vw, 140px)' }}
-                      >
-                        {project.number}
-                      </div>
-
-                      <div className="flex flex-col gap-1 sm:gap-3 pt-1 sm:pt-3 md:pt-4 min-w-0 flex-1">
-                        <span
-                          className="font-light uppercase tracking-widest text-[#D7E2EA]/60"
-                          style={{ fontSize: 'clamp(0.65rem, 1.2vw, 1rem)' }}
-                        >
-                          {project.category}
-                        </span>
-                        <h3
-                          className="font-medium uppercase text-[#D7E2EA] leading-tight"
-                          style={{ fontSize: 'clamp(1.1rem, 2.2vw, 2.1rem)' }}
-                        >
-                          {project.name}
-                        </h3>
-                      </div>
-                    </div>
-
-                    <div className="shrink-0 self-start sm:self-auto pt-1 sm:pt-2 md:pt-3 w-full sm:w-auto">
-                      <LiveProjectButton href={project.liveUrl} className="w-full sm:w-auto" />
-                    </div>
-                  </div>
-
-        {/* Bottom row: two-column image grid */}
-        <div className="grid grid-cols-[40%_60%] gap-3 sm:gap-4 md:gap-5 flex-1 min-h-0">
-          {/* Left column - 2 stacked */}
-          <div className="flex flex-col gap-3 sm:gap-4 md:gap-5 min-h-0">
+        <div className="flex flex-col sm:flex-row items-start sm:justify-between gap-4">
+          <div className="flex flex-row items-start gap-4 md:gap-8 min-w-0 w-full">
             <div
-              className="overflow-hidden rounded-[40px] sm:rounded-[50px] md:rounded-[60px]"
-              style={{ height: 'clamp(130px, 16vw, 230px)' }}
+              className="shrink-0 font-black text-[#D7E2EA]/85 leading-none transition-all duration-500 group-hover:[text-shadow:0_0_20px_rgba(215,226,234,0.3)]"
+              style={{ fontSize: 'clamp(2rem, 7vw, 100px)' }}
             >
-              <img
-                src={project.col1Image1}
-                alt={`${project.name} preview 1`}
-                className="h-full w-full object-cover"
-                loading="lazy"
-                draggable={false}
-              />
+              {project.number}
             </div>
-            <div
-              className="overflow-hidden rounded-[40px] sm:rounded-[50px] md:rounded-[60px]"
-              style={{ height: 'clamp(160px, 22vw, 340px)' }}
-            >
-              <img
-                src={project.col1Image2}
-                alt={`${project.name} preview 2`}
-                className="h-full w-full object-cover"
-                loading="lazy"
-                draggable={false}
-              />
+            <div className="flex flex-col gap-1 pt-1 md:pt-3 min-w-0 flex-1">
+              <span className="font-mono text-[9px] sm:text-xs uppercase tracking-widest text-[#00f2fe]">
+                {project.category}
+              </span>
+              <h3
+                className="font-semibold uppercase text-white leading-tight"
+                style={{ fontSize: 'clamp(1rem, 2vw, 1.8rem)' }}
+              >
+                {project.name}
+              </h3>
+              <p className="hidden md:block font-light text-[#D7E2EA]/70 text-xs sm:text-sm max-w-3xl mt-1 leading-relaxed">
+                {project.description}
+              </p>
             </div>
           </div>
-
-          {/* Right column - 1 tall */}
-          <div className="overflow-hidden rounded-[40px] sm:rounded-[50px] md:rounded-[60px] min-h-0">
-            <img
-              src={project.col2Image}
-              alt={`${project.name} preview 3`}
-              className="h-full w-full object-cover"
-              loading="lazy"
-              draggable={false}
-            />
+          <div className="shrink-0 self-start sm:self-auto pt-1 md:pt-3 w-full sm:w-auto">
+            <LiveProjectButton href={project.liveUrl} className="w-full sm:w-auto hover:shadow-[0_0_15px_rgba(0,242,254,0.3)] transition-shadow duration-300" />
           </div>
+        </div>
+        <div className="flex-1 min-h-0 overflow-hidden relative rounded-[24px] sm:rounded-[32px]">
+          {renderSimulator()}
         </div>
       </motion.article>
     </div>
@@ -166,17 +125,16 @@ const ProjectsSection = () => {
   return (
     <section
       id="projects"
-      className="relative z-10 -mt-10 sm:-mt-12 md:-mt-14 w-full rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] bg-[#0C0C0C] px-4 sm:px-6 md:px-10 pt-20 sm:pt-24 md:pt-32 pb-24"
+      className="relative z-20 -mt-10 sm:-mt-12 md:-mt-14 w-full rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] bg-[#0C0C0C] px-4 sm:px-6 md:px-10 pt-20 sm:pt-24 md:pt-32 pb-24"
     >
       <FadeIn y={40}>
         <h2
-          className="hero-heading text-center font-black uppercase tracking-tight leading-none mb-16 sm:mb-20 md:mb-28"
-          style={{ fontSize: 'clamp(3rem, 12vw, 160px)' }}
+          className="hero-heading text-center font-black uppercase tracking-tight leading-none mb-16 sm:mb-20 md:mb-28 text-white"
+          style={{ fontSize: 'clamp(2.5rem, 11vw, 150px)' }}
         >
-          Project
+          Projects
         </h2>
       </FadeIn>
-
       <div ref={containerRef} className="mx-auto max-w-7xl">
         {PROJECTS.map((project, i) => (
           <ProjectCard
