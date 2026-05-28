@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
 import FadeIn from './FadeIn';
 
 const NAV_LINKS = [
@@ -195,6 +196,19 @@ const HeroSection = () => {
                 ))}
               </div>
             </FadeIn>
+
+            <FadeIn delay={1.0} y={20}>
+              <div className="mt-5 flex items-center gap-2.5 status-badge">
+                <motion.span
+                  className="h-2.5 w-2.5 rounded-full bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.6)]"
+                  animate={{ scale: [1, 1.25, 1] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                />
+                <span className="text-[10px] font-mono font-semibold uppercase tracking-[0.3em] text-green-400/90">
+                  Open to Work · 2026
+                </span>
+              </div>
+            </FadeIn>
           </div>
         </div>
 
@@ -218,6 +232,18 @@ const HeroSection = () => {
           {/* Sound & Audio Visualizer controls */}
           <FadeIn delay={1.0} y={20}>
             <div className="flex items-center gap-6">
+              <a
+                href="/Jawad AI Developer.pdf"
+                download
+                className="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/70 backdrop-blur-md transition-all duration-300 hover:border-[#00f2fe]/40 hover:text-[#00f2fe] hover:bg-[#00f2fe]/10"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                Resume
+              </a>
               {/* Pulsing Text Hint */}
               {showSoundHint && (
                 <span
