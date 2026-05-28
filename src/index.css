@@ -13,10 +13,18 @@
 html,
 body,
 #root {
-  background: #0c0c0c;
-  font-family: 'Kanit', sans-serif;
+  background: #08080b;
+  font-family: 'Outfit', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Headings utilize the ultra-modern Kanit typeface */
+h1,
+h2,
+h3,
+.hero-heading {
+  font-family: 'Kanit', sans-serif;
 }
 
 body {
@@ -25,30 +33,81 @@ body {
   overflow-x: hidden;
 }
 
+/* Hide standard system cursor to allow the dynamic CustomCursor to shine */
+html,
+body,
+a,
+button,
+input,
+textarea,
+.clickable {
+  cursor: none !important;
+}
+
+/* Sleek cybernetic gradient header styling */
 .hero-heading {
-  background: linear-gradient(180deg, #646973 0%, #bbccd7 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 40%, #a5b4fc 75%, #00f2fe 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
 }
 
-/* Subtle scrollbar that matches the dark theme */
+/* Glowing selection highlights */
+::selection {
+  background: rgba(0, 242, 254, 0.25);
+  color: #ffffff;
+}
+
+/* Dynamic digital scrollbar styling */
 ::-webkit-scrollbar {
-  width: 10px;
-  background: #0c0c0c;
+  width: 8px;
+  background: #08080b;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1f1f24;
-  border-radius: 6px;
+  background: rgba(215, 226, 234, 0.15);
+  border-radius: 4px;
+  border: 1px solid rgba(0, 242, 254, 0.05);
+  transition: all 0.3s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #2a2a30;
+  background: rgba(0, 242, 254, 0.4);
+  box-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
 }
 
 img {
   -webkit-user-drag: none;
   user-select: none;
+}
+
+/* Mobile canvas fallback animation */
+@keyframes mobileBg {
+  0% { background-position: 30% 50%; }
+  100% { background-position: 70% 50%; }
+}
+
+/* Stat card shimmer border */
+@keyframes shimmer {
+  0% { box-shadow: 0 0 0 0 rgba(0, 242, 254, 0); }
+  50% { box-shadow: 0 0 20px 2px rgba(0, 242, 254, 0.08); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 242, 254, 0); }
+}
+
+/* Availability badge utility */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
